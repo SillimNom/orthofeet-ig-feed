@@ -20,6 +20,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      - run: pip install pillow
+
       - name: 피드 수집
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
@@ -35,6 +37,9 @@ jobs:
             git push
           fi
 
-      # jsDelivr는 @main을 최대 12시간 캐시하므로 feed.json만 즉시 갱신
+      # jsDelivr는 @main을 최대 12시간 캐시하므로 feed.json과 이미지(같은 파일명으로 내용이 바뀜)를 즉시 갱신
       - name: jsDelivr 캐시 퍼지
-        run: curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/feed.json" || true
+        run: |
+          for f in feed.json assets/ig_feed/*.jpg; do
+            curl -fsS -o /dev/null "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/$f" || echo "purge 실패: $f"
+          done
